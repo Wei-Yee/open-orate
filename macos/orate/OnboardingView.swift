@@ -10,8 +10,9 @@ struct OnboardingView: View {
     @State private var currentStep = 0
     @State private var micGranted = false
     @State private var accessibilityGranted = TextInserter.isAccessibilityGranted
-    @State private var selectedProvider: AIProvider = .orateCloud
+    @State private var selectedProvider: AIProvider = .googleAI
     @State private var apiKey = ""
+    @State private var customEndpointURL = ""
     @State private var vertexProjectID = ""
     @State private var vertexRegion = "us-central1"
     @State private var showKey = false
@@ -73,7 +74,7 @@ struct OnboardingView: View {
                 .font(.system(size: 56))
                 .foregroundStyle(Color.accentColor)
 
-            Text("Welcome to Orate")
+            Text("Welcome to OpenOrate")
                 .font(.largeTitle)
                 .fontWeight(.bold)
 
@@ -96,7 +97,7 @@ struct OnboardingView: View {
                 .font(.largeTitle)
                 .fontWeight(.bold)
 
-            Text("Orate needs access to your microphone to record your speech for transcription.")
+            Text("OpenOrate needs access to your microphone to record your speech for transcription.")
                 .font(.title3)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -114,7 +115,7 @@ struct OnboardingView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
 
-                Text("Microphone access was denied. Enable Orate in System Settings, then this screen will update automatically.")
+                Text("Microphone access was denied. Enable OpenOrate in System Settings, then this screen will update automatically.")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .multilineTextAlignment(.center)
@@ -157,7 +158,7 @@ struct OnboardingView: View {
                 .font(.largeTitle)
                 .fontWeight(.bold)
 
-            Text("Orate needs accessibility access to paste transcribed text into the app you're using.")
+            Text("OpenOrate needs accessibility access to paste transcribed text into the app you're using.")
                 .font(.title3)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -173,7 +174,7 @@ struct OnboardingView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
 
-                Text("After enabling Orate in System Settings, this screen will update automatically.")
+                Text("After enabling OpenOrate in System Settings, this screen will update automatically.")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .multilineTextAlignment(.center)
@@ -248,6 +249,23 @@ struct OnboardingView: View {
             }
             .frame(maxWidth: 400)
 
+            if selectedProvider == .customEndpoint {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Endpoint Base URL")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+
+                    TextField("https://your-worker.workers.dev", text: $customEndpointURL)
+                        .textFieldStyle(.plain)
+                        .font(.body.monospaced())
+                        .padding(10)
+                        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+                }
+                .frame(maxWidth: 400)
+                .padding(12)
+                .background(.quaternary.opacity(0.3), in: RoundedRectangle(cornerRadius: 8))
+            }
+
             if selectedProvider == .vertexAI {
                 VStack(alignment: .leading, spacing: 12) {
                     VStack(alignment: .leading, spacing: 6) {
@@ -289,11 +307,6 @@ struct OnboardingView: View {
     @ViewBuilder
     private var providerDescription: some View {
         switch selectedProvider {
-        case .orateCloud:
-            Text("Orate Cloud is the easiest way to get started. Enter your API key below.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
         case .googleAI:
             VStack(spacing: 8) {
                 Text("Use your own Google AI Studio API key for transcription.")
@@ -318,6 +331,11 @@ struct OnboardingView: View {
                         .font(.callout)
                 }
             }
+        case .customEndpoint:
+            Text("Connect to your own self-hosted OpenOrate Worker API endpoint.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
         }
     }
 
@@ -335,7 +353,7 @@ struct OnboardingView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 instructionRow(icon: "1.circle.fill", text: "Hold **Right Option (⌥)** to start recording")
-                instructionRow(icon: "2.circle.fill", text: "Speak naturally — Orate cleans up your speech")
+                instructionRow(icon: "2.circle.fill", text: "Speak naturally — OpenOrate cleans up your speech")
                 instructionRow(icon: "3.circle.fill", text: "Release the key and the text appears where you're typing")
             }
             .padding(20)
@@ -409,11 +427,12 @@ struct OnboardingView: View {
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
                     .disabled(apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                        || (selectedProvider == .vertexAI && vertexProjectID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
+                        || (selectedProvider == .vertexAI && vertexProjectID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        || (selectedProvider == .customEndpoint && customEndpointURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
                 }
 
             case 4:
-                Button("Start Using Orate") {
+                Button("Start Using OpenOrate") {
                     completeOnboarding()
                 }
                 .buttonStyle(.borderedProminent)
@@ -452,16 +471,18 @@ struct OnboardingView: View {
         // Save API key to the correct keychain entry
         let keychainKey: String
         switch selectedProvider {
-        case .orateCloud: keychainKey = "orateCloudAPIKey"
         case .googleAI: keychainKey = "geminiAPIKey"
         case .vertexAI: keychainKey = "vertexAPIKey"
+        case .customEndpoint: keychainKey = "customEndpointAPIKey"
         }
         KeychainHelper.save(key: keychainKey, value: trimmed)
 
-        // Save Vertex AI config if applicable
+        // Save provider-specific config if applicable
         if selectedProvider == .vertexAI {
             UserDefaults.standard.set(vertexProjectID.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "vertexProjectID")
             UserDefaults.standard.set(vertexRegion, forKey: "vertexRegion")
+        } else if selectedProvider == .customEndpoint {
+            UserDefaults.standard.set(customEndpointURL.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "customEndpointURL")
         }
     }
 

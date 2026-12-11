@@ -36,7 +36,7 @@ struct VocabularyView: View {
                 .font(.largeTitle)
                 .fontWeight(.bold)
 
-            Text("Add custom words so Orate spells them correctly — names, brands, technical terms, or anything unique to you.")
+            Text("Add custom words so OpenOrate spells them correctly — names, brands, technical terms, or anything unique to you.")
                 .font(.title3)
                 .foregroundStyle(.secondary)
         }
@@ -76,7 +76,7 @@ struct VocabularyView: View {
             Text("No custom words yet")
                 .font(.headline)
                 .foregroundStyle(.secondary)
-            Text("Add words that Orate should recognize and spell correctly.")
+            Text("Add words that OpenOrate should recognize and spell correctly.")
                 .font(.subheadline)
                 .foregroundStyle(.tertiary)
         }

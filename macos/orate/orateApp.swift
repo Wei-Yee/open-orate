@@ -7,7 +7,6 @@
 
 import AppKit
 import Combine
-import Sparkle
 import SwiftUI
 
 @main
@@ -17,12 +16,10 @@ struct orateApp: App {
 
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
 
-    private let updaterController = SPUStandardUpdaterController(
-        startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil
-    )
+    private static let releasesURL = URL(string: "https://github.com/Wei-Yee/open-orate/releases")!
 
     var body: some Scene {
-        Window("Orate", id: "main") {
+        Window("OpenOrate", id: "main") {
             Group {
                 if hasCompletedOnboarding {
                     ContentView()
@@ -43,7 +40,7 @@ struct orateApp: App {
         }
         .defaultSize(width: 900, height: 650)
 
-        MenuBarExtra("Orate", systemImage: "waveform") {
+        MenuBarExtra("OpenOrate", systemImage: "waveform") {
             Button("Home") {
                 openWindow(id: "main")
                 NSApplication.shared.activate()
@@ -52,8 +49,8 @@ struct orateApp: App {
                 appDelegate.pasteLastTranscription()
             }
             Divider()
-            Button("Check for Updates...") {
-                updaterController.checkForUpdates(nil)
+            Button("Check for Releases...") {
+                NSWorkspace.shared.open(Self.releasesURL)
             }
             Divider()
             Button("Quit") {

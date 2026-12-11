@@ -86,10 +86,12 @@ class HotkeyRecorder {
 struct SettingsView: View {
     @State private var hotkeyRecorder = HotkeyRecorder()
     @State private var selectedProvider: AIProvider = {
-        guard let raw = UserDefaults.standard.string(forKey: "aiProvider") else { return .orateCloud }
-        return AIProvider(rawValue: raw) ?? .orateCloud
+        guard let raw = UserDefaults.standard.string(forKey: "aiProvider") else { return .googleAI }
+        return AIProvider(rawValue: raw) ?? .googleAI
     }()
     @State private var apiKey: String = ""
+    @State private var geminiModel: String = TranscriptionService.model
+    @State private var customEndpointURL: String = ""
     @State private var vertexProjectID: String = ""
     @State private var vertexRegion: String = ""
     @State private var saved = false
@@ -97,9 +99,9 @@ struct SettingsView: View {
 
     private var keychainKey: String {
         switch selectedProvider {
-        case .orateCloud: "orateCloudAPIKey"
         case .googleAI: "geminiAPIKey"
         case .vertexAI: "vertexAPIKey"
+        case .customEndpoint: "customEndpointAPIKey"
         }
     }
 
@@ -132,6 +134,8 @@ struct SettingsView: View {
 
     private func loadSettings() {
         apiKey = KeychainHelper.read(key: keychainKey) ?? ""
+        geminiModel = TranscriptionService.model
+        customEndpointURL = UserDefaults.standard.string(forKey: "customEndpointURL") ?? ""
         vertexProjectID = UserDefaults.standard.string(forKey: "vertexProjectID") ?? ""
         vertexRegion = UserDefaults.standard.string(forKey: "vertexRegion") ?? "us-central1"
     }
@@ -247,12 +251,8 @@ struct SettingsView: View {
                 .font(.headline)
 
             switch selectedProvider {
-            case .orateCloud:
-                Text("Orate Cloud is the easiest way to get started. Enter your API key below to start transcribing.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
             case .googleAI:
-                Text("Orate uses Google's Gemini API to transcribe your audio. You'll need an API key from Google AI Studio.")
+                Text("OpenOrate uses Google's Gemini API to transcribe your audio directly from your Mac. Get a free API key from Google AI Studio.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
 
@@ -260,6 +260,8 @@ struct SettingsView: View {
                     Label("Get your API key from Google AI Studio", systemImage: "arrow.up.right.square")
                         .font(.callout)
                 }
+
+                modelConfigSection
             case .vertexAI:
                 Text("Use Vertex AI for transcription through your Google Cloud project. You'll need an API key from the GCP console with Vertex AI access.")
                     .font(.callout)
@@ -271,6 +273,13 @@ struct SettingsView: View {
                 }
 
                 vertexConfigSection
+                modelConfigSection
+            case .customEndpoint:
+                Text("Connect to a self-hosted OpenOrate Cloudflare Worker API (included under api/ in the repository).")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+
+                customEndpointSection
             }
 
             HStack(spacing: 8) {
@@ -326,6 +335,52 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Model Config
+
+    private var modelConfigSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Gemini Model")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            TextField(TranscriptionService.defaultModel, text: $geminiModel)
+                .textFieldStyle(.plain)
+                .font(.body.monospaced())
+                .padding(10)
+                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+
+            HStack(spacing: 8) {
+                ForEach(TranscriptionService.recommendedModels, id: \.self) { preset in
+                    Button(preset) {
+                        geminiModel = preset
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
+            }
+        }
+        .padding(12)
+        .background(.quaternary.opacity(0.3), in: RoundedRectangle(cornerRadius: 8))
+    }
+
+    // MARK: - Custom Endpoint Config
+
+    private var customEndpointSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Endpoint Base URL")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            TextField("https://your-worker.workers.dev", text: $customEndpointURL)
+                .textFieldStyle(.plain)
+                .font(.body.monospaced())
+                .padding(10)
+                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+        }
+        .padding(12)
+        .background(.quaternary.opacity(0.3), in: RoundedRectangle(cornerRadius: 8))
+    }
+
     // MARK: - Vertex AI Config
 
     private var vertexConfigSection: some View {
@@ -372,10 +427,20 @@ struct SettingsView: View {
         }
         apiKey = trimmed
 
-        // Save Vertex AI config
+        // Save Gemini model
+        let trimmedModel = geminiModel.trimmingCharacters(in: .whitespacesAndNewlines)
+        let effectiveModel = trimmedModel.isEmpty ? TranscriptionService.defaultModel : trimmedModel
+        UserDefaults.standard.set(effectiveModel, forKey: "geminiModel")
+        geminiModel = effectiveModel
+
+        // Save provider-specific config
         if selectedProvider == .vertexAI {
             UserDefaults.standard.set(vertexProjectID.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "vertexProjectID")
             UserDefaults.standard.set(vertexRegion, forKey: "vertexRegion")
+        } else if selectedProvider == .customEndpoint {
+            let trimmedURL = customEndpointURL.trimmingCharacters(in: .whitespacesAndNewlines)
+            UserDefaults.standard.set(trimmedURL, forKey: "customEndpointURL")
+            customEndpointURL = trimmedURL
         }
 
         withAnimation { saved = true }

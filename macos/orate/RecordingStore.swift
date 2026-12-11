@@ -34,7 +34,7 @@ struct ModalityTokenCount: Codable {
 struct RecordingStore {
     static var recordingsDirectory: URL {
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        return appSupport.appendingPathComponent("orate/recordings")
+        return appSupport.appendingPathComponent("OpenOrate/recordings")
     }
 
     static func loadAll() -> [RecordingMetadata] {

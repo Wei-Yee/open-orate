@@ -8,15 +8,15 @@
 import Foundation
 
 enum AIProvider: String, CaseIterable {
-    case orateCloud = "orateCloud"
     case googleAI = "googleAI"
     case vertexAI = "vertexAI"
+    case customEndpoint = "customEndpoint"
 
     var displayName: String {
         switch self {
-        case .orateCloud: "Orate Cloud"
         case .googleAI: "Google AI Studio"
         case .vertexAI: "Vertex AI"
+        case .customEndpoint: "Custom Endpoint"
         }
     }
 }
@@ -31,19 +31,21 @@ struct TranscriptionResult {
 
 struct TranscriptionService {
     static var provider: AIProvider {
-        guard let raw = UserDefaults.standard.string(forKey: "aiProvider") else { return .orateCloud }
-        return AIProvider(rawValue: raw) ?? .orateCloud
+        guard let raw = UserDefaults.standard.string(forKey: "aiProvider") else { return .googleAI }
+        return AIProvider(rawValue: raw) ?? .googleAI
     }
 
     static var apiKey: String? {
         switch provider {
-        case .orateCloud: KeychainHelper.read(key: "orateCloudAPIKey")
         case .googleAI: KeychainHelper.read(key: "geminiAPIKey")
         case .vertexAI: KeychainHelper.read(key: "vertexAPIKey")
+        case .customEndpoint: KeychainHelper.read(key: "customEndpointAPIKey")
         }
     }
 
-    private static let orateCloudBaseURL = "https://orate-api.lavisht22.workers.dev"
+    static var customEndpointURL: String {
+        UserDefaults.standard.string(forKey: "customEndpointURL") ?? ""
+    }
 
     static var vertexProjectID: String? {
         UserDefaults.standard.string(forKey: "vertexProjectID")
@@ -53,9 +55,20 @@ struct TranscriptionService {
         UserDefaults.standard.string(forKey: "vertexRegion") ?? "us-central1"
     }
 
-    static let model = "gemini-3.1-flash-lite-preview"
+    static let defaultModel = "gemini-3.1-flash-lite-preview"
+    static let recommendedModels = [
+        "gemini-3.1-flash-lite-preview",
+        "gemini-2.5-flash-lite",
+        "gemini-2.5-flash",
+    ]
+
+    static var model: String {
+        let stored = UserDefaults.standard.string(forKey: "geminiModel")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return stored.isEmpty ? defaultModel : stored
+    }
+
     private static let systemPrompt = """
-        You are Orate, an intelligent speech-to-text assistant. Your job is to transcribe spoken audio and produce clean, polished text ready to be inserted directly into whatever the user is typing.
+        You are OpenOrate, an intelligent speech-to-text assistant. Your job is to transcribe spoken audio and produce clean, polished text ready to be inserted directly into whatever the user is typing.
 
         Core rules:
         - Transcribe the spoken content accurately, preserving the speaker's intended meaning.
@@ -129,8 +142,8 @@ struct TranscriptionService {
                 : "\(region)-aiplatform.googleapis.com"
             let url = URL(string: "https://\(host)/v1/projects/\(projectID)/locations/\(region)/publishers/google/models/\(model):generateContent?key=\(apiKey)")!
             request = URLRequest(url: url)
-        case .orateCloud:
-            fatalError("Use transcribeOrateCloud() for Orate Cloud provider")
+        case .customEndpoint:
+            fatalError("Use transcribeCustomEndpoint() for Custom Endpoint provider")
         }
 
         request.httpMethod = "POST"
@@ -139,7 +152,14 @@ struct TranscriptionService {
         return request
     }
 
-    private static func transcribeOrateCloud(apiKey: String, audioData: Data) async throws -> TranscriptionResult {
+    private static func transcribeCustomEndpoint(apiKey: String, audioData: Data) async throws -> TranscriptionResult {
+        let trimmedBase = customEndpointURL
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        guard !trimmedBase.isEmpty, let url = URL(string: "\(trimmedBase)/transcribe") else {
+            throw TranscriptionError.missingCustomEndpoint
+        }
+
         let base64Audio = audioData.base64EncodedString()
         let systemInstruction = buildSystemInstruction()
 
@@ -148,7 +168,6 @@ struct TranscriptionService {
             "system_prompt": systemInstruction,
         ]
 
-        let url = URL(string: "\(orateCloudBaseURL)/transcribe")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -201,8 +220,8 @@ struct TranscriptionService {
             throw TranscriptionError.missingAPIKey
         }
 
-        if provider == .orateCloud {
-            return try await transcribeOrateCloud(apiKey: apiKey, audioData: audioData)
+        if provider == .customEndpoint {
+            return try await transcribeCustomEndpoint(apiKey: apiKey, audioData: audioData)
         }
 
         let base64Audio = audioData.base64EncodedString()
@@ -265,6 +284,7 @@ struct TranscriptionService {
     enum TranscriptionError: Error, LocalizedError {
         case missingAPIKey
         case missingVertexConfig
+        case missingCustomEndpoint
         case insufficientBalance
         case apiError(statusCode: Int, message: String)
         case parseError
@@ -273,7 +293,8 @@ struct TranscriptionService {
             switch self {
             case .missingAPIKey: "No API key configured. Open Settings to add your API key."
             case .missingVertexConfig: "Vertex AI requires a Project ID. Open Settings to configure it."
-            case .insufficientBalance: "Insufficient word balance. Please recharge your Orate Cloud API key."
+            case .missingCustomEndpoint: "Custom Endpoint requires a valid base URL. Open Settings to configure it."
+            case .insufficientBalance: "Insufficient word balance for this endpoint."
             case .apiError(let code, let message): "API error (\(code)): \(message)"
             case .parseError: "Failed to parse transcription response"
             }
