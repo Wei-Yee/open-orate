@@ -64,7 +64,7 @@ struct HomeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            LazyVStack(alignment: .leading, spacing: 24) {
                 welcomeHeader
                     .padding(.bottom, 8)
 
@@ -77,7 +77,8 @@ struct HomeView: View {
             .padding(32)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .onAppear { recordings = RecordingStore.loadAll() }
+        // Decoding thousands of JSON files blocks the UI; do it off the main thread.
+        .task { recordings = await Task.detached { RecordingStore.loadAll() }.value }
     }
 
     // MARK: - Welcome Header
@@ -115,7 +116,7 @@ struct HomeView: View {
     // MARK: - Recordings List
 
     private var recordingsList: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        LazyVStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("Recent Transcriptions")
                     .font(.headline)
