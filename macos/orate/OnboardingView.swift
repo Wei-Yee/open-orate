@@ -74,7 +74,7 @@ struct OnboardingView: View {
                 .font(.system(size: 56))
                 .foregroundStyle(Color.accentColor)
 
-            Text("Welcome to OpenOrate")
+            Text("Welcome to Echo")
                 .font(.largeTitle)
                 .fontWeight(.bold)
 
@@ -97,7 +97,7 @@ struct OnboardingView: View {
                 .font(.largeTitle)
                 .fontWeight(.bold)
 
-            Text("OpenOrate needs access to your microphone to record your speech for transcription.")
+            Text("Echo needs access to your microphone to record your speech for transcription.")
                 .font(.title3)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -115,7 +115,7 @@ struct OnboardingView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
 
-                Text("Microphone access was denied. Enable OpenOrate in System Settings, then this screen will update automatically.")
+                Text("Microphone access was denied. Enable Echo in System Settings, then this screen will update automatically.")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .multilineTextAlignment(.center)
@@ -158,7 +158,7 @@ struct OnboardingView: View {
                 .font(.largeTitle)
                 .fontWeight(.bold)
 
-            Text("OpenOrate needs accessibility access to paste transcribed text into the app you're using.")
+            Text("Echo needs accessibility access to paste transcribed text into the app you're using.")
                 .font(.title3)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -174,7 +174,7 @@ struct OnboardingView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
 
-                Text("After enabling OpenOrate in System Settings, this screen will update automatically.")
+                Text("After enabling Echo in System Settings, this screen will update automatically.")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
                     .multilineTextAlignment(.center)
@@ -332,7 +332,7 @@ struct OnboardingView: View {
                 }
             }
         case .customEndpoint:
-            Text("Connect to your own self-hosted OpenOrate Worker API endpoint.")
+            Text("Connect to your own self-hosted Echo Worker API endpoint.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -353,7 +353,7 @@ struct OnboardingView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 instructionRow(icon: "1.circle.fill", text: "Hold **Right Option (⌥)** to start recording")
-                instructionRow(icon: "2.circle.fill", text: "Speak naturally — OpenOrate cleans up your speech")
+                instructionRow(icon: "2.circle.fill", text: "Speak naturally — Echo cleans up your speech")
                 instructionRow(icon: "3.circle.fill", text: "Release the key and the text appears where you're typing")
             }
             .padding(20)
@@ -432,7 +432,7 @@ struct OnboardingView: View {
                 }
 
             case 4:
-                Button("Start Using OpenOrate") {
+                Button("Start Using Echo") {
                     completeOnboarding()
                 }
                 .buttonStyle(.borderedProminent)

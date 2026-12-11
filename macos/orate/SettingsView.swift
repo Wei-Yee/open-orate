@@ -252,7 +252,7 @@ struct SettingsView: View {
 
             switch selectedProvider {
             case .googleAI:
-                Text("OpenOrate uses Google's Gemini API to transcribe your audio directly from your Mac. Get a free API key from Google AI Studio.")
+                Text("Echo uses Google's Gemini API to transcribe your audio directly from your Mac. Get a free API key from Google AI Studio.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
 
@@ -275,7 +275,7 @@ struct SettingsView: View {
                 vertexConfigSection
                 modelConfigSection
             case .customEndpoint:
-                Text("Connect to a self-hosted OpenOrate Cloudflare Worker API (included under api/ in the repository).")
+                Text("Connect to a self-hosted Echo Cloudflare Worker API (included under api/ in the repository).")
                     .font(.callout)
                     .foregroundStyle(.secondary)
 

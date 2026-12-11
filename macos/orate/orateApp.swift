@@ -19,7 +19,7 @@ struct orateApp: App {
     private static let releasesURL = URL(string: "https://github.com/Wei-Yee/open-orate/releases")!
 
     var body: some Scene {
-        Window("OpenOrate", id: "main") {
+        Window("Echo", id: "main") {
             Group {
                 if hasCompletedOnboarding {
                     ContentView()
@@ -40,7 +40,7 @@ struct orateApp: App {
         }
         .defaultSize(width: 900, height: 650)
 
-        MenuBarExtra("OpenOrate", systemImage: "waveform") {
+        MenuBarExtra("Echo", systemImage: "waveform") {
             Button("Home") {
                 openWindow(id: "main")
                 NSApplication.shared.activate()

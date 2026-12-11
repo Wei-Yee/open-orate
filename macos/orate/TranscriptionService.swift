@@ -68,7 +68,7 @@ struct TranscriptionService {
     }
 
     private static let systemPrompt = """
-        You are OpenOrate, an intelligent speech-to-text assistant. Your job is to transcribe spoken audio and produce clean, polished text ready to be inserted directly into whatever the user is typing.
+        You are Echo, an intelligent speech-to-text assistant. Your job is to transcribe spoken audio and produce clean, polished text ready to be inserted directly into whatever the user is typing.
 
         Core rules:
         - Transcribe the spoken content accurately, preserving the speaker's intended meaning.

@@ -10,7 +10,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		7408AC242F753F1D0016E844 /* OpenOrate.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OpenOrate.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7408AC242F753F1D0016E844 /* Echo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Echo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -43,7 +43,7 @@
 		7408AC252F753F1D0016E844 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				7408AC242F753F1D0016E844 /* OpenOrate.app */,
+				7408AC242F753F1D0016E844 /* Echo.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -67,8 +67,8 @@
 				7408AC262F753F1D0016E844 /* orate */,
 			);
 			name = orate;
-			productName = OpenOrate;
-			productReference = 7408AC242F753F1D0016E844 /* OpenOrate.app */;
+			productName = Echo;
+			productReference = 7408AC242F753F1D0016E844 /* Echo.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -260,16 +260,16 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = orate/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = OpenOrate;
+				INFOPLIST_KEY_CFBundleDisplayName = Echo;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "OpenOrate needs microphone access to record your voice for transcription.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Echo needs microphone access to record your voice for transcription.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.weiyee.openorate;
-				PRODUCT_NAME = OpenOrate;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.weiyee.echo;
+				PRODUCT_NAME = Echo;
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -296,16 +296,16 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = orate/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = OpenOrate;
+				INFOPLIST_KEY_CFBundleDisplayName = Echo;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "OpenOrate needs microphone access to record your voice for transcription.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Echo needs microphone access to record your voice for transcription.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.3.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.weiyee.openorate;
-				PRODUCT_NAME = OpenOrate;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.weiyee.echo;
+				PRODUCT_NAME = Echo;
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;

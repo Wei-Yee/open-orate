@@ -84,7 +84,7 @@ struct HomeView: View {
 
     private var welcomeHeader: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Welcome to OpenOrate")
+            Text("Welcome to Echo")
                 .font(.largeTitle)
                 .fontWeight(.bold)
 

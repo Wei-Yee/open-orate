@@ -31,7 +31,7 @@ struct CustomInstructionsView: View {
                 .font(.largeTitle)
                 .fontWeight(.bold)
 
-            Text("Tell OpenOrate about yourself and how you'd like your transcriptions formatted. These instructions are included with every transcription request.")
+            Text("Tell Echo about yourself and how you'd like your transcriptions formatted. These instructions are included with every transcription request.")
                 .font(.title3)
                 .foregroundStyle(.secondary)
         }
